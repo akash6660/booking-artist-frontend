@@ -32,29 +32,6 @@ const Index = () => {
     }
   };
 
-  const floatingVariants = {
-    animate: {
-      y: [-10, 10, -10],
-      rotate: [0, 5, -5, 0],
-      transition: {
-        duration: 6,
-        repeat: Infinity,
-        ease: "easeInOut"
-      }
-    }
-  };
-
-  const pulseVariants = {
-    animate: {
-      scale: [1, 1.05, 1],
-      transition: {
-        duration: 3,
-        repeat: Infinity,
-        ease: "easeInOut"
-      }
-    }
-  };
-
   return (
     <Layout>
       {/* Animated Background Elements */}
@@ -284,8 +261,15 @@ const Index = () => {
                   <CardContent className="p-6 relative overflow-hidden">
                     <motion.div
                       className="absolute inset-0 bg-gradient-to-br from-white/50 to-transparent opacity-0 hover:opacity-100 transition-opacity duration-300"
-                      variants={floatingVariants}
-                      animate="animate"
+                      animate={{
+                        y: [-10, 10, -10],
+                        rotate: [0, 5, -5, 0],
+                      }}
+                      transition={{
+                        duration: 6,
+                        repeat: Infinity,
+                        ease: "easeInOut"
+                      }}
                     />
                     
                     <motion.div
