@@ -25,7 +25,7 @@ const Index = () => {
       opacity: 1,
       rotateX: 0,
       transition: {
-        type: "spring",
+        type: "spring" as const,
         stiffness: 100,
         damping: 12
       }
@@ -212,8 +212,14 @@ const Index = () => {
               >
                 <motion.div
                   className={`text-3xl font-bold bg-gradient-to-r ${stat.color} bg-clip-text text-transparent mb-2 relative`}
-                  variants={pulseVariants}
-                  animate="animate"
+                  animate={{
+                    scale: [1, 1.05, 1]
+                  }}
+                  transition={{
+                    duration: 3,
+                    repeat: Infinity,
+                    ease: "easeInOut"
+                  }}
                 >
                   {stat.number}
                   <motion.div
@@ -278,7 +284,8 @@ const Index = () => {
                   <CardContent className="p-6 relative overflow-hidden">
                     <motion.div
                       className="absolute inset-0 bg-gradient-to-br from-white/50 to-transparent opacity-0 hover:opacity-100 transition-opacity duration-300"
-                      animate={floatingVariants}
+                      variants={floatingVariants}
+                      animate="animate"
                     />
                     
                     <motion.div
