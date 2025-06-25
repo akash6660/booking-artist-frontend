@@ -26,12 +26,12 @@ const Artists = () => {
       const matchesSearch = artist.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                            artist.bio.toLowerCase().includes(searchTerm.toLowerCase());
       
-      const matchesCategory = !selectedCategory || 
+      const matchesCategory = !selectedCategory || selectedCategory === 'all' ||
                              artist.categories.some(cat => cat.toLowerCase().includes(selectedCategory.toLowerCase()));
       
-      const matchesLocation = !selectedLocation || artist.location === selectedLocation;
+      const matchesLocation = !selectedLocation || selectedLocation === 'all' || artist.location === selectedLocation;
       
-      const matchesPriceRange = !selectedPriceRange || artist.priceRange === selectedPriceRange;
+      const matchesPriceRange = !selectedPriceRange || selectedPriceRange === 'all' || artist.priceRange === selectedPriceRange;
 
       return matchesSearch && matchesCategory && matchesLocation && matchesPriceRange;
     });
@@ -53,7 +53,7 @@ const Artists = () => {
     setSearchParams({});
   };
 
-  const activeFiltersCount = [selectedCategory, selectedLocation, selectedPriceRange].filter(Boolean).length;
+  const activeFiltersCount = [selectedCategory, selectedLocation, selectedPriceRange].filter(filter => filter && filter !== 'all').length;
 
   return (
     <Layout>
@@ -87,7 +87,7 @@ const Artists = () => {
                 <SelectValue placeholder="Category" />
               </SelectTrigger>
               <SelectContent className="bg-white z-50">
-                <SelectItem value="">All Categories</SelectItem>
+                <SelectItem value="all">All Categories</SelectItem>
                 {artistCategories.map(category => (
                   <SelectItem key={category.id} value={category.id}>
                     {category.name}
@@ -124,7 +124,7 @@ const Artists = () => {
                 <SelectValue placeholder="Location" />
               </SelectTrigger>
               <SelectContent className="bg-white z-50">
-                <SelectItem value="">All Locations</SelectItem>
+                <SelectItem value="all">All Locations</SelectItem>
                 {locations.map(location => (
                   <SelectItem key={location} value={location}>
                     {location}
@@ -139,7 +139,7 @@ const Artists = () => {
                 <SelectValue placeholder="Price Range" />
               </SelectTrigger>
               <SelectContent className="bg-white z-50">
-                <SelectItem value="">All Prices</SelectItem>
+                <SelectItem value="all">All Prices</SelectItem>
                 {priceRanges.map(range => (
                   <SelectItem key={range} value={range}>
                     {range}
@@ -160,7 +160,7 @@ const Artists = () => {
         {/* Active Filters */}
         {activeFiltersCount > 0 && (
           <div className="flex flex-wrap gap-2 mb-6">
-            {selectedCategory && (
+            {selectedCategory && selectedCategory !== 'all' && (
               <Badge variant="secondary" className="px-3 py-1">
                 Category: {artistCategories.find(c => c.id === selectedCategory)?.name}
                 <button 
@@ -171,7 +171,7 @@ const Artists = () => {
                 </button>
               </Badge>
             )}
-            {selectedLocation && (
+            {selectedLocation && selectedLocation !== 'all' && (
               <Badge variant="secondary" className="px-3 py-1">
                 Location: {selectedLocation}
                 <button 
@@ -182,7 +182,7 @@ const Artists = () => {
                 </button>
               </Badge>
             )}
-            {selectedPriceRange && (
+            {selectedPriceRange && selectedPriceRange !== 'all' && (
               <Badge variant="secondary" className="px-3 py-1">
                 Price: {selectedPriceRange}
                 <button 
