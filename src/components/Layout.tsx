@@ -2,6 +2,8 @@
 import { Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from './ui/button';
+import { useState } from 'react';
+import { Menu, X } from 'lucide-react';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -9,6 +11,7 @@ interface LayoutProps {
 
 const Layout = ({ children }: LayoutProps) => {
   const location = useLocation();
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const navigation = [
     { name: 'Home', href: '/' },
@@ -41,6 +44,14 @@ const Layout = ({ children }: LayoutProps) => {
     duration: 0.8
   };
 
+  const toggleMobileMenu = () => {
+    setIsMobileMenuOpen(!isMobileMenuOpen);
+  };
+
+  const closeMobileMenu = () => {
+    setIsMobileMenuOpen(false);
+  };
+
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Enhanced Header with 3D effects */}
@@ -53,7 +64,7 @@ const Layout = ({ children }: LayoutProps) => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center py-4">
             {/* Enhanced Logo */}
-            <Link to="/" className="flex items-center space-x-2 group">
+            <Link to="/" className="flex items-center space-x-2 group" onClick={closeMobileMenu}>
               <motion.div
                 className="w-8 h-8 bg-gradient-to-r from-artistly-purple to-artistly-blue rounded-lg flex items-center justify-center relative overflow-hidden"
                 whileHover={{
@@ -132,13 +143,71 @@ const Layout = ({ children }: LayoutProps) => {
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
               >
-                <Button variant="outline" size="sm">
-                  Menu
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={toggleMobileMenu}
+                  className="relative z-50"
+                >
+                  {isMobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
                 </Button>
               </motion.div>
             </div>
           </div>
         </div>
+
+        {/* Mobile Menu Overlay */}
+        <AnimatePresence>
+          {isMobileMenuOpen && (
+            <>
+              {/* Backdrop */}
+              <motion.div
+                className="fixed inset-0 bg-black/50 z-40 md:hidden"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={closeMobileMenu}
+              />
+              
+              {/* Mobile Menu */}
+              <motion.div
+                className="fixed top-0 right-0 h-full w-64 bg-white shadow-2xl z-50 md:hidden"
+                initial={{ x: "100%" }}
+                animate={{ x: 0 }}
+                exit={{ x: "100%" }}
+                transition={{ type: "spring", damping: 25, stiffness: 200 }}
+              >
+                <div className="flex flex-col h-full pt-20 px-6">
+                  <nav className="flex flex-col space-y-4">
+                    {navigation.map((item) => (
+                      <Link
+                        key={item.name}
+                        to={item.href}
+                        onClick={closeMobileMenu}
+                        className={`px-4 py-3 rounded-lg text-base font-medium transition-all duration-300 ${
+                          location.pathname === item.href
+                            ? 'text-artistly-purple bg-purple-50 shadow-md'
+                            : 'text-gray-700 hover:text-artistly-purple hover:bg-gray-50'
+                        }`}
+                      >
+                        {item.name}
+                      </Link>
+                    ))}
+                  </nav>
+                  
+                  <div className="mt-8 space-y-4">
+                    <Button variant="outline" className="w-full">
+                      Sign In
+                    </Button>
+                    <Button className="w-full btn-primary">
+                      Get Started
+                    </Button>
+                  </div>
+                </div>
+              </motion.div>
+            </>
+          )}
+        </AnimatePresence>
       </motion.header>
 
       {/* Main Content with Page Transitions */}
