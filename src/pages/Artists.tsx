@@ -57,179 +57,197 @@ const Artists = () => {
 
   return (
     <Layout>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-            Browse Artists
-          </h1>
-          <p className="text-xl text-gray-600">
-            Discover and book talented performers for your next event
-          </p>
-        </div>
-
-        {/* Search and Filters */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-8">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
-            {/* Search */}
-            <div className="md:col-span-2">
-              <Input
-                placeholder="Search artists or specialties..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full"
-              />
+      <div className="min-h-screen bg-gradient-to-br from-purple-50 via-blue-50 to-indigo-100">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          {/* 3D Header */}
+          <div className="mb-8 text-center transform hover:scale-105 transition-transform duration-300">
+            <div className="relative">
+              <h1 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-purple-600 via-blue-600 to-indigo-600 bg-clip-text text-transparent mb-4 transform perspective-1000">
+                Browse Artists
+              </h1>
+              <div className="absolute -top-4 -right-4 w-8 h-8 bg-gradient-to-r from-purple-400 to-blue-400 rounded-full opacity-70 animate-pulse"></div>
+              <div className="absolute -bottom-2 -left-2 w-6 h-6 bg-gradient-to-r from-blue-400 to-indigo-400 rounded-full opacity-50 animate-bounce"></div>
             </div>
-
-            {/* Category Filter */}
-            <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-              <SelectTrigger>
-                <SelectValue placeholder="Category" />
-              </SelectTrigger>
-              <SelectContent className="bg-white z-50">
-                <SelectItem value="all">All Categories</SelectItem>
-                {artistCategories.map(category => (
-                  <SelectItem key={category.id} value={category.id}>
-                    {category.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-
-            {/* View Mode Toggle */}
-            <div className="flex space-x-2">
-              <Button
-                variant={viewMode === 'grid' ? 'default' : 'outline'}
-                size="sm"
-                onClick={() => setViewMode('grid')}
-                className="flex-1"
-              >
-                Grid
-              </Button>
-              <Button
-                variant={viewMode === 'list' ? 'default' : 'outline'}
-                size="sm"
-                onClick={() => setViewMode('list')}
-                className="flex-1"
-              >
-                List
-              </Button>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {/* Location Filter */}
-            <Select value={selectedLocation} onValueChange={setSelectedLocation}>
-              <SelectTrigger>
-                <SelectValue placeholder="Location" />
-              </SelectTrigger>
-              <SelectContent className="bg-white z-50">
-                <SelectItem value="all">All Locations</SelectItem>
-                {locations.map(location => (
-                  <SelectItem key={location} value={location}>
-                    {location}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-
-            {/* Price Range Filter */}
-            <Select value={selectedPriceRange} onValueChange={setSelectedPriceRange}>
-              <SelectTrigger>
-                <SelectValue placeholder="Price Range" />
-              </SelectTrigger>
-              <SelectContent className="bg-white z-50">
-                <SelectItem value="all">All Prices</SelectItem>
-                {priceRanges.map(range => (
-                  <SelectItem key={range} value={range}>
-                    {range}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-
-            {/* Clear Filters */}
-            {activeFiltersCount > 0 && (
-              <Button variant="outline" onClick={clearFilters} className="w-full">
-                Clear Filters ({activeFiltersCount})
-              </Button>
-            )}
-          </div>
-        </div>
-
-        {/* Active Filters */}
-        {activeFiltersCount > 0 && (
-          <div className="flex flex-wrap gap-2 mb-6">
-            {selectedCategory && selectedCategory !== 'all' && (
-              <Badge variant="secondary" className="px-3 py-1">
-                Category: {artistCategories.find(c => c.id === selectedCategory)?.name}
-                <button 
-                  onClick={() => setSelectedCategory('')}
-                  className="ml-2 text-gray-500 hover:text-gray-700"
-                >
-                  ×
-                </button>
-              </Badge>
-            )}
-            {selectedLocation && selectedLocation !== 'all' && (
-              <Badge variant="secondary" className="px-3 py-1">
-                Location: {selectedLocation}
-                <button 
-                  onClick={() => setSelectedLocation('')}
-                  className="ml-2 text-gray-500 hover:text-gray-700"
-                >
-                  ×
-                </button>
-              </Badge>
-            )}
-            {selectedPriceRange && selectedPriceRange !== 'all' && (
-              <Badge variant="secondary" className="px-3 py-1">
-                Price: {selectedPriceRange}
-                <button 
-                  onClick={() => setSelectedPriceRange('')}
-                  className="ml-2 text-gray-500 hover:text-gray-700"
-                >
-                  ×
-                </button>
-              </Badge>
-            )}
-          </div>
-        )}
-
-        {/* Results Header */}
-        <div className="flex items-center justify-between mb-6">
-          <div className="text-gray-600">
-            {filteredArtists.length} {filteredArtists.length === 1 ? 'artist' : 'artists'} found
-          </div>
-        </div>
-
-        {/* Artists Grid/List */}
-        {filteredArtists.length > 0 ? (
-          <div className={`grid gap-6 ${
-            viewMode === 'grid' 
-              ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3' 
-              : 'grid-cols-1'
-          }`}>
-            {filteredArtists.map((artist) => (
-              <ArtistCard 
-                key={artist.id} 
-                artist={artist} 
-                onAskQuote={handleAskQuote}
-              />
-            ))}
-          </div>
-        ) : (
-          <div className="text-center py-12 bg-gray-50 rounded-lg">
-            <div className="text-gray-400 text-6xl mb-4">🎭</div>
-            <h3 className="text-xl font-semibold text-gray-900 mb-2">No artists found</h3>
-            <p className="text-gray-600 mb-4">
-              Try adjusting your search criteria or filters
+            <p className="text-xl text-gray-600">
+              Discover and book talented performers for your next event
             </p>
-            <Button onClick={clearFilters} variant="outline">
-              Clear All Filters
-            </Button>
           </div>
-        )}
+
+          {/* 3D Search and Filters Card */}
+          <div className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-2xl border-0 p-6 mb-8 transform hover:shadow-3xl transition-all duration-300 hover:-translate-y-1">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+              {/* Search */}
+              <div className="md:col-span-2">
+                <Input
+                  placeholder="Search artists or specialties..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="w-full shadow-lg focus:shadow-xl transition-shadow duration-200 border-2 focus:border-purple-300"
+                />
+              </div>
+
+              {/* Category Filter */}
+              <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+                <SelectTrigger className="shadow-lg focus:shadow-xl transition-shadow duration-200 border-2">
+                  <SelectValue placeholder="Category" />
+                </SelectTrigger>
+                <SelectContent className="bg-white z-50">
+                  <SelectItem value="all">All Categories</SelectItem>
+                  {artistCategories.map(category => (
+                    <SelectItem key={category.id} value={category.id}>
+                      {category.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+
+              {/* View Mode Toggle */}
+              <div className="flex space-x-2">
+                <Button
+                  variant={viewMode === 'grid' ? 'default' : 'outline'}
+                  size="sm"
+                  onClick={() => setViewMode('grid')}
+                  className="flex-1 shadow-lg hover:shadow-xl transition-all duration-200"
+                >
+                  Grid
+                </Button>
+                <Button
+                  variant={viewMode === 'list' ? 'default' : 'outline'}
+                  size="sm"
+                  onClick={() => setViewMode('list')}
+                  className="flex-1 shadow-lg hover:shadow-xl transition-all duration-200"
+                >
+                  List
+                </Button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {/* Location Filter */}
+              <Select value={selectedLocation} onValueChange={setSelectedLocation}>
+                <SelectTrigger className="shadow-lg focus:shadow-xl transition-shadow duration-200 border-2">
+                  <SelectValue placeholder="Location" />
+                </SelectTrigger>
+                <SelectContent className="bg-white z-50">
+                  <SelectItem value="all">All Locations</SelectItem>
+                  {locations.map(location => (
+                    <SelectItem key={location} value={location}>
+                      {location}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+
+              {/* Price Range Filter */}
+              <Select value={selectedPriceRange} onValueChange={setSelectedPriceRange}>
+                <SelectTrigger className="shadow-lg focus:shadow-xl transition-shadow duration-200 border-2">
+                  <SelectValue placeholder="Price Range" />
+                </SelectTrigger>
+                <SelectContent className="bg-white z-50">
+                  <SelectItem value="all">All Prices</SelectItem>
+                  {priceRanges.map(range => (
+                    <SelectItem key={range} value={range}>
+                      {range}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+
+              {/* Clear Filters */}
+              {activeFiltersCount > 0 && (
+                <Button 
+                  variant="outline" 
+                  onClick={clearFilters} 
+                  className="w-full shadow-lg hover:shadow-xl transition-all duration-200 border-2 hover:border-red-300"
+                >
+                  Clear Filters ({activeFiltersCount})
+                </Button>
+              )}
+            </div>
+          </div>
+
+          {/* Active Filters with 3D effect */}
+          {activeFiltersCount > 0 && (
+            <div className="flex flex-wrap gap-3 mb-6">
+              {selectedCategory && selectedCategory !== 'all' && (
+                <Badge variant="secondary" className="px-4 py-2 shadow-lg hover:shadow-xl transition-all duration-200 transform hover:scale-105">
+                  Category: {artistCategories.find(c => c.id === selectedCategory)?.name}
+                  <button 
+                    onClick={() => setSelectedCategory('')}
+                    className="ml-2 text-gray-500 hover:text-gray-700 font-bold"
+                  >
+                    ×
+                  </button>
+                </Badge>
+              )}
+              {selectedLocation && selectedLocation !== 'all' && (
+                <Badge variant="secondary" className="px-4 py-2 shadow-lg hover:shadow-xl transition-all duration-200 transform hover:scale-105">
+                  Location: {selectedLocation}
+                  <button 
+                    onClick={() => setSelectedLocation('')}
+                    className="ml-2 text-gray-500 hover:text-gray-700 font-bold"
+                  >
+                    ×
+                  </button>
+                </Badge>
+              )}
+              {selectedPriceRange && selectedPriceRange !== 'all' && (
+                <Badge variant="secondary" className="px-4 py-2 shadow-lg hover:shadow-xl transition-all duration-200 transform hover:scale-105">
+                  Price: {selectedPriceRange}
+                  <button 
+                    onClick={() => setSelectedPriceRange('')}
+                    className="ml-2 text-gray-500 hover:text-gray-700 font-bold"
+                  >
+                    ×
+                  </button>
+                </Badge>
+              )}
+            </div>
+          )}
+
+          {/* Results Header with 3D styling */}
+          <div className="flex items-center justify-between mb-6">
+            <div className="text-gray-600 font-semibold text-lg">
+              {filteredArtists.length} {filteredArtists.length === 1 ? 'artist' : 'artists'} found
+            </div>
+          </div>
+
+          {/* Artists Grid/List with enhanced 3D effects */}
+          {filteredArtists.length > 0 ? (
+            <div className={`grid gap-8 ${
+              viewMode === 'grid' 
+                ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3' 
+                : 'grid-cols-1'
+            }`}>
+              {filteredArtists.map((artist) => (
+                <div 
+                  key={artist.id}
+                  className="transform hover:scale-105 hover:rotate-1 transition-all duration-300"
+                >
+                  <ArtistCard 
+                    artist={artist} 
+                    onAskQuote={handleAskQuote}
+                  />
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-16 bg-white/60 backdrop-blur-sm rounded-2xl shadow-2xl border-0 transform hover:scale-105 transition-transform duration-300">
+              <div className="text-gray-400 text-8xl mb-6 animate-bounce">🎭</div>
+              <h3 className="text-2xl font-bold text-gray-900 mb-4">No artists found</h3>
+              <p className="text-gray-600 mb-6 text-lg">
+                Try adjusting your search criteria or filters
+              </p>
+              <Button 
+                onClick={clearFilters} 
+                variant="outline"
+                className="shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:scale-110"
+              >
+                Clear All Filters
+              </Button>
+            </div>
+          )}
+        </div>
       </div>
     </Layout>
   );
